@@ -1,0 +1,12 @@
+services:
+  gatus:
+    image: twinproduction/gatus:latest
+    container_name: gatus
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+#      - ./favicon.png:/web/static/favicon.ico:ro
+#      - ./favicon.png:/web/static/favicon-32x32.png:ro
+      - ./gatus-data:/data
+    restart: always

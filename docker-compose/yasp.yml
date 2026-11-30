@@ -1,0 +1,39 @@
+services:
+  yasp:
+#    build: .
+    image: ghcr.io/hostzero-gmbh/yet-another-status-page:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URI=${DATABASE_URI}
+      - PAYLOAD_SECRET=${PAYLOAD_SECRET}
+      - SERVER_URL=${SERVER_URL}
+    restart: unless-stopped
+    volumes:
+      - uploads:/app/public/media
+    labels:
+      # MUST match the WATCHTOWER_SCOPE value
+      - "com.centurylinklabs.watchtower.scope=yasp"
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      # Allows Watchtower to monitor and restart containers via Docker daemon
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Mounts host docker login credentials so Watchtower can pull private images
+      - /root/.docker/config.json:/config.json:ro
+    environment:
+      - WATCHTOWER_SCOPE=yasp
+      - DOCKER_API_VERSION=1.44
+      # Check for new registry images every 60 seconds
+      - WATCHTOWER_POLL_INTERVAL=120
+      # Automatically remove old/stale image layers after updating
+      - WATCHTOWER_CLEANUP=true
+      # Only monitor containers in this specific docker-compose stack
+      - WATCHTOWER_LABEL_ENABLE=false
+
+volumes:
+  uploads:
+  

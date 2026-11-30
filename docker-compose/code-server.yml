@@ -1,0 +1,14 @@
+services:
+  code-server:
+    image: lscr.io/linuxserver/code-server:latest
+    container_name: code-server
+    environment:
+      - PUID=${PUID:-950}
+      - PGID=${PGID:-950}
+      - TZ=America/Chicago
+    volumes:
+      - ./config:/config
+      - /mnt/storage/code-server:/code-server
+    ports:
+      - 8443:8443
+    restart: unless-stopped

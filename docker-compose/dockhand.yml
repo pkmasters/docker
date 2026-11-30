@@ -1,0 +1,14 @@
+services:
+  dockhand:
+    image: fnsys/dockhand:latest
+    container_name: dockhand
+    restart: unless-stopped
+    ports:
+      - "x.x.x.x:3000:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/app/data        # Stores Dockhand's internal DB/settings here
+      - /opt/stacks:/opt/stacks # Allows Dockhand to see/edit your test apps
+      - ./compose.yaml:/opt/compose.yaml
+    environment:
+      - DATA_DIR=/app/data

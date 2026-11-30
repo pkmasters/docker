@@ -1,0 +1,26 @@
+services:
+  dind:
+    image: docker:28.3.3-dind@sha256:c0872aae4791ff427e6eda52769afa04f17b5cf756f8267e0d52774c99d5c9de
+    container_name: forgejo-dind
+    privileged: true
+    restart: unless-stopped
+    command: ["dockerd", "-H", "tcp://0.0.0.0:2375", "--tls=false", "--dns", "x.x.x.x", "--dns", "x.x.x.y"]
+
+  runner:
+    image: code.forgejo.org/forgejo/runner:9.0.3@sha256:9ae7e65c14e7d49549432cbbbb2ed95e5e04ede234feb28bfd70a2dc04385263
+    container_name: forgejo-runner
+    links:
+      - dind
+    depends_on:
+      dind:
+        condition: service_started
+    user: "0:0"
+    environment:
+      DOCKER_HOST: tcp://dind:2375
+    volumes:
+      - ./data:/data
+      - ./data/config.yaml:/data/config.yaml
+      - ./data/.runner:/data/.runner
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+    command: forgejo-runner daemon --config /data/config.yaml
